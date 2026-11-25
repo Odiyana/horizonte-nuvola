@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0a0a0c">
+<title>Horizonte Nuvola</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&family=Inter:wght@500;700&display=swap">
+<style>
+  /* Medidor para moto, dark-only (plena luz, bajo casco, lectura periferica).
+     Naranja = derecha / aceleracion. Cian = izquierda / frenada. Rojo = alarma. */
+  :root {
+    --bg: #0a0a0c;
+    --bg-2: #15151a;
+    --rail: #26262e;
+    --fg: #f1f1f4;
+    --dim: #7a7a85;
+    --right: #ff6a00;
+    --left: #22d3ee;
+    --warn: #ef4444;
+    --ok: #10b981;
+    color-scheme: dark;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    padding-left: max(14px, env(safe-area-inset-left, 0px));
+    padding-right: max(14px, env(safe-area-inset-right, 0px));
+    padding-block: 10px;
+    gap: 10px;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto;
+    height: env(safe-area-inset-top, 0px);
+    z-index: 10;
+    background: var(--bg);
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex: 0 0 auto;
+  }
+  .brand {
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    color: var(--dim);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--dim);
+    font-weight: 600;
+  }
+  .status .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--warn);
+    box-shadow: 0 0 10px var(--warn);
+  }
+  .status.calibrated .dot { background: var(--ok); box-shadow: 0 0 10px var(--ok); }
+  .status.calibrated span { color: var(--fg); }
+
+  /* Lectura principal: inclinacion */
+  .readout {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 0;
+    flex: 1 1 auto;
+  }
+  .angle {
+    font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    font-weight: 800;
+    font-size: clamp(100px, 32vw, 180px);
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+    color: var(--fg);
+    transition: color 0.12s linear;
+    display: flex;
+    align-items: baseline;
+  }
+  .angle.left { color: var(--left); }
+  .angle.right { color: var(--right); }
+  .angle.alarm { color: var(--warn); animation: pulse 0.5s infinite alternate; }
+  @keyframes pulse { to { opacity: 0.4; } }
+  .angle .deg {
+    font-size: 0.35em;
+    color: var(--dim);
+    font-weight: 600;
+  }
+  .side-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.3em;
+    color: var(--dim);
+    min-height: 1em;
+  }
+  .side-label.left { color: var(--left); }
+  .side-label.right { color: var(--right); }
+
+  .horizon {
+    position: relative;
+    width: min(220px, 55vw);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--bg-2);
+    border: 1px solid var(--rail);
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .horizon-inner {
+    position: absolute;
+    inset: 0;
+    transform: rotate(0deg);
+    transition: transform 0.05s linear;
+  }
+  .horizon-line {
+    position: absolute;
+    width: 180%;
+    height: 50%;
+    top: 50%;
+    left: -40%;
+    background: linear-gradient(180deg, transparent 49%, var(--fg) 49%, var(--fg) 51%, transparent 51%);
+    opacity: 0.55;
+  }
+  .horizon-fix {
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 3px;
+    height: 14px;
+    background: var(--right);
+    border-radius: 2px;
+    box-shadow: 0 0 8px var(--right);
+  }
+
+  /* Lectura de G actual */
+  .g-live {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+    margin-top: 4px;
+  }
+  .g-live .val {
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--fg);
+    transition: color 0.12s linear;
+  }
+  .g-live.accel .val { color: var(--right); }
+  .g-live.brake .val { color: var(--left); }
+  .g-live .unit {
+    font-size: 14px;
+    letter-spacing: 0.2em;
+    color: var(--dim);
+    font-weight: 700;
+    font-family: 'Inter', sans-serif;
+  }
+  .g-live .arrow {
+    font-size: 18px;
+    color: var(--dim);
+    font-weight: 700;
+    min-width: 1em;
+  }
+  .g-live.accel .arrow { color: var(--right); }
+  .g-live.brake .arrow { color: var(--left); }
+
+  /* Tabla de maximos */
+  .maxes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    flex: 0 0 auto;
+  }
+  .max-card {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 12px;
+    background: var(--bg-2);
+    border: 1px solid var(--rail);
+    border-radius: 12px;
+  }
+  .max-card .lbl {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    font-weight: 700;
+    color: var(--dim);
+    text-transform: uppercase;
+  }
+  .max-card .val {
+    font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    font-weight: 800;
+    font-size: 24px;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .max-card.left .val { color: var(--left); }
+  .max-card.right .val { color: var(--right); }
+  .max-card.accel .val { color: var(--right); }
+  .max-card.brake .val { color: var(--left); }
+
+  .actions {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 8px;
+    flex: 0 0 auto;
+  }
+  button {
+    appearance: none;
+    border: none;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 16px 10px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: transform 0.08s ease;
+    color: var(--fg);
+  }
+  button:active { transform: scale(0.97); }
+  .btn-calibrate {
+    background: var(--right);
+    color: #0a0a0c;
+    box-shadow: 0 6px 20px rgba(255, 106, 0, 0.25);
+  }
+  .btn-reset, .btn-invert {
+    background: var(--bg-2);
+    color: var(--dim);
+    border: 1px solid var(--rail);
+  }
+
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 24px;
+    text-align: center;
+  }
+  .overlay.hidden { display: none; }
+  .overlay h1 {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 800;
+    font-size: 26px;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+  .overlay p {
+    color: var(--dim);
+    font-size: 14px;
+    line-height: 1.5;
+    max-width: 320px;
+    margin: 0;
+  }
+  .overlay button {
+    margin-top: 6px;
+    background: var(--right);
+    color: #0a0a0c;
+    padding: 18px 32px;
+    font-size: 15px;
+  }
+  .overlay .warn {
+    color: var(--warn);
+    font-size: 12px;
+    margin-top: 6px;
+    min-height: 1em;
+  }
+  .diag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--dim);
+    margin-top: 10px;
+    opacity: 0.6;
+  }
+</style>
+</head>
+<body>
+
+<div class="overlay" id="overlay">
+  <h1>HORIZONTE<br>NUVOLA</h1>
+  <p>Monta el movil en vertical en el manillar. Pulsa el boton y manten la moto quieta un segundo para calibrar inclinacion y aceleracion a cero.</p>
+  <button id="start">Iniciar</button>
+  <p class="warn" id="warn"></p>
+  <p class="diag" id="diag"></p>
+</div>
+
+<header>
+  <div class="brand">HORIZONTE</div>
+  <div class="status" id="status"><span class="dot"></span><span id="status-txt">Sin calibrar</span></div>
+</header>
+
+<div class="readout">
+  <div class="side-label" id="side-label">&nbsp;</div>
+  <div class="angle" id="angle">0<span class="deg">&#176;</span></div>
+  <div class="horizon">
+    <div class="horizon-inner" id="horizon-inner">
+      <div class="horizon-line"></div>
+    </div>
+    <div class="horizon-fix"></div>
+  </div>
+  <div class="g-live" id="g-live">
+    <span class="arrow" id="g-arrow">&#183;</span>
+    <span class="val" id="g-val">0.00</span>
+    <span class="unit">G</span>
+  </div>
+</div>
+
+<div class="maxes">
+  <div class="max-card left">
+    <div class="lbl">Max Izq</div>
+    <div class="val" id="max-left">0&#176;</div>
+  </div>
+  <div class="max-card right">
+    <div class="lbl">Max Dcha</div>
+    <div class="val" id="max-right">0&#176;</div>
+  </div>
+  <div class="max-card accel">
+    <div class="lbl">Max Acel</div>
+    <div class="val" id="max-accel">0.00 G</div>
+  </div>
+  <div class="max-card brake">
+    <div class="lbl">Max Freno</div>
+    <div class="val" id="max-brake">0.00 G</div>
+  </div>
+</div>
+
+<div class="actions">
+  <button class="btn-calibrate" id="calibrate">Calibrar</button>
+  <button class="btn-reset" id="reset">Reset</button>
+  <button class="btn-invert" id="invert" title="Invertir eje longitudinal">Inv. G</button>
+</div>
+
+<script>
+(() => {
+  const $angle = document.getElementById('angle');
+  const $sideLabel = document.getElementById('side-label');
+  const $horizon = document.getElementById('horizon-inner');
+  const $maxLeft = document.getElementById('max-left');
+  const $maxRight = document.getElementById('max-right');
+  const $maxAccel = document.getElementById('max-accel');
+  const $maxBrake = document.getElementById('max-brake');
+  const $gVal = document.getElementById('g-val');
+  const $gArrow = document.getElementById('g-arrow');
+  const $gLive = document.getElementById('g-live');
+  const $status = document.getElementById('status');
+  const $statusTxt = document.getElementById('status-txt');
+  const $overlay = document.getElementById('overlay');
+  const $start = document.getElementById('start');
+  const $warn = document.getElementById('warn');
+  const $diag = document.getElementById('diag');
+  const $calibrate = document.getElementById('calibrate');
+  const $reset = document.getElementById('reset');
+  const $invert = document.getElementById('invert');
+
+  const state = {
+    offsetAngle: 0,
+    baseAccel: { x: 0, y: 0, z: 0 },
+    calibrated: false,
+    angleBuf: [],
+    gBuf: [],
+    bufSize: 6,
+    maxLeft: 0,
+    maxRight: 0,
+    maxAccel: 0,
+    maxBrake: 0,
+    lastRoll: 0,
+    lastRawRoll: 0,
+    lastAcc: null,
+    alarmAt: 42,
+    lastAlarm: 0,
+    invertG: false,
+    orientationEvents: 0,
+    motionEvents: 0,
+  };
+
+  function getRoll(event) {
+    const angle = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+    const { beta, gamma } = event;
+    if (beta === null || gamma === null) return null;
+    switch (angle) {
+      case 0: return gamma;
+      case 90: return -beta;
+      case 180: return -gamma;
+      case 270:
+      case -90: return beta;
+      default: return gamma;
+    }
+  }
+
+  function smooth(buf, v) {
+    buf.push(v);
+    if (buf.length > state.bufSize) buf.shift();
+    return buf.reduce((a, b) => a + b, 0) / buf.length;
+  }
+
+  function renderAngle(roll) {
+    const r = Math.max(-90, Math.min(90, roll));
+    const abs = Math.abs(r);
+    const rounded = Math.round(abs);
+    $angle.innerHTML = rounded + '<span class="deg">\u00B0</span>';
+    $angle.classList.remove('left', 'right', 'alarm');
+    $sideLabel.classList.remove('left', 'right');
+    if (abs < 2) {
+      $sideLabel.innerHTML = '&nbsp;';
+    } else if (r < 0) {
+      $angle.classList.add('left');
+      $sideLabel.classList.add('left');
+      $sideLabel.textContent = '\u25C2 IZQUIERDA';
+    } else {
+      $angle.classList.add('right');
+      $sideLabel.classList.add('right');
+      $sideLabel.textContent = 'DERECHA \u25B8';
+    }
+    if (abs >= state.alarmAt) {
+      $angle.classList.add('alarm');
+      maybeAlarm();
+    }
+    $horizon.style.transform = 'rotate(' + (-r) + 'deg)';
+    if (r < -state.maxLeft) {
+      state.maxLeft = -r;
+      $maxLeft.textContent = Math.round(state.maxLeft) + '\u00B0';
+    }
+    if (r > state.maxRight) {
+      state.maxRight = r;
+      $maxRight.textContent = Math.round(state.maxRight) + '\u00B0';
+    }
+    state.lastRoll = r;
+  }
+
+  function renderG(g) {
+    const abs = Math.abs(g);
+    const sign = state.invertG ? -g : g;
+    $gVal.textContent = abs.toFixed(2);
+    $gLive.classList.remove('accel', 'brake');
+    if (abs < 0.05) {
+      $gArrow.textContent = '\u00B7';
+    } else if (sign > 0) {
+      $gLive.classList.add('accel');
+      $gArrow.textContent = '\u25B2';
+      if (abs > state.maxAccel) {
+        state.maxAccel = abs;
+        $maxAccel.textContent = abs.toFixed(2) + ' G';
+      }
+    } else {
+      $gLive.classList.add('brake');
+      $gArrow.textContent = '\u25BC';
+      if (abs > state.maxBrake) {
+        state.maxBrake = abs;
+        $maxBrake.textContent = abs.toFixed(2) + ' G';
+      }
+    }
+  }
+
+  function maybeAlarm() {
+    const now = Date.now();
+    if (now - state.lastAlarm > 1500) {
+      state.lastAlarm = now;
+      if (navigator.vibrate) navigator.vibrate([80, 60, 80]);
+    }
+  }
+
+  function onOrientation(event) {
+    state.orientationEvents++;
+    const raw = getRoll(event);
+    if (raw === null) return;
+    state.lastRawRoll = raw;
+    const roll = smooth(state.angleBuf, raw - state.offsetAngle);
+    renderAngle(roll);
+  }
+
+  function onMotion(event) {
+    state.motionEvents++;
+    const acc = (event.acceleration && event.acceleration.x !== null)
+      ? event.acceleration
+      : event.accelerationIncludingGravity;
+    if (!acc || acc.x === null) return;
+    state.lastAcc = acc;
+    const dz = acc.z - state.baseAccel.z;
+    const g = smooth(state.gBuf, dz / 9.81);
+    renderG(g);
+  }
+
+  function calibrate() {
+    state.offsetAngle = state.lastRawRoll;
+    if (state.lastAcc) {
+      state.baseAccel = { x: state.lastAcc.x, y: state.lastAcc.y, z: state.lastAcc.z };
+    }
+    state.angleBuf = [];
+    state.gBuf = [];
+    state.calibrated = true;
+    $status.classList.add('calibrated');
+    $statusTxt.textContent = 'Calibrado';
+    resetMaxes();
+    if (navigator.vibrate) navigator.vibrate(50);
+  }
+
+  function resetMaxes() {
+    state.maxLeft = 0;
+    state.maxRight = 0;
+    state.maxAccel = 0;
+    state.maxBrake = 0;
+    $maxLeft.textContent = '0\u00B0';
+    $maxRight.textContent = '0\u00B0';
+    $maxAccel.textContent = '0.00 G';
+    $maxBrake.textContent = '0.00 G';
+  }
+
+  async function requestSensors() {
+    if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+      try { const r = await DeviceOrientationEvent.requestPermission(); if (r !== 'granted') { $warn.textContent = 'Permiso de orientacion denegado.'; return false; } } catch (e) {}
+    }
+    if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+      try { const r = await DeviceMotionEvent.requestPermission(); if (r !== 'granted') { $warn.textContent = 'Permiso de movimiento denegado.'; return false; } } catch (e) {}
+    }
+    return true;
+  }
+
+  async function requestWakeLock() {
+    try {
+      if ('wakeLock' in navigator) {
+        await navigator.wakeLock.request('screen');
+        document.addEventListener('visibilitychange', async () => {
+          if (document.visibilityState === 'visible') { try { await navigator.wakeLock.request('screen'); } catch(e) {} }
+        });
+      }
+    } catch (e) {}
+  }
+
+  async function start() {
+    const ok = await requestSensors();
+    if (!ok) return;
+    const hasOrient = 'DeviceOrientationEvent' in window;
+    const hasMotion = 'DeviceMotionEvent' in window;
+    if (!hasOrient && !hasMotion) { $warn.textContent = 'Este navegador no expone los sensores.'; return; }
+    if (hasOrient) window.addEventListener('deviceorientation', onOrientation, true);
+    if (hasMotion) window.addEventListener('devicemotion', onMotion, true);
+    requestWakeLock();
+    $overlay.classList.add('hidden');
+    if (screen.orientation && screen.orientation.lock) { try { await screen.orientation.lock('portrait'); } catch(e) {} }
+    setTimeout(() => {
+      if (state.orientationEvents === 0 && state.motionEvents === 0) {
+        $overlay.classList.remove('hidden');
+        $warn.textContent = 'No llegan datos de sensores. Abre esta pagina directamente en Chrome, no embebida.';
+        $diag.textContent = 'orient:' + state.orientationEvents + ' motion:' + state.motionEvents;
+      } else { if (!state.calibrated) calibrate(); }
+    }, 1500);
+  }
+
+  $start.addEventListener('click', start);
+  $calibrate.addEventListener('click', calibrate);
+  $reset.addEventListener('click', resetMaxes);
+  $invert.addEventListener('click', () => { state.invertG = !state.invertG; $invert.style.color = state.invertG ? 'var(--fg)' : 'var(--dim)'; });
+})();
+</script>
+</body>
+</html>
