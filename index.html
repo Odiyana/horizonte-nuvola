@@ -9,8 +9,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&family=Inter:wght@500;700&display=swap">
 <style>
-  /* Medidor para moto, dark-only (plena luz, bajo casco, lectura periferica).
-     Naranja = derecha / aceleracion. Cian = izquierda / frenada. Rojo = alarma. */
   :root {
     --bg: #0a0a0c;
     --bg-2: #15151a;
@@ -37,8 +35,8 @@
     -webkit-tap-highlight-color: transparent;
     padding-left: max(14px, env(safe-area-inset-left, 0px));
     padding-right: max(14px, env(safe-area-inset-right, 0px));
-    padding-block: 10px;
-    gap: 10px;
+    padding-block: 8px;
+    gap: 8px;
   }
   body::before {
     content: "";
@@ -49,6 +47,7 @@
     background: var(--bg);
   }
 
+  /* ---- Fila superior: estado + historico ---- */
   header {
     display: flex;
     align-items: center;
@@ -56,19 +55,12 @@
     gap: 12px;
     flex: 0 0 auto;
   }
-  .brand {
-    font-size: 11px;
-    letter-spacing: 0.22em;
-    color: var(--dim);
-    font-weight: 700;
-    text-transform: uppercase;
-  }
   .status {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-size: 11px;
-    letter-spacing: 0.1em;
+    font-size: 10px;
+    letter-spacing: 0.15em;
     text-transform: uppercase;
     color: var(--dim);
     font-weight: 600;
@@ -82,8 +74,88 @@
   }
   .status.calibrated .dot { background: var(--ok); box-shadow: 0 0 10px var(--ok); }
   .status.calibrated span { color: var(--fg); }
+  .history-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--dim);
+    font-weight: 700;
+    text-transform: uppercase;
+    cursor: pointer;
+    padding: 3px 8px;
+    border: 1px solid var(--rail);
+    border-radius: 999px;
+    background: transparent;
+    font-family: inherit;
+  }
+  .history-btn:active { transform: scale(0.95); }
+  .history-btn .count {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--fg);
+    font-weight: 800;
+  }
 
-  /* Lectura principal: inclinacion */
+  /* ---- Barras de informacion programables ---- */
+  .infobars {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    flex: 0 0 auto;
+  }
+  .infocard {
+    appearance: none;
+    background: var(--bg-2);
+    border: 1px solid var(--rail);
+    border-radius: 12px;
+    padding: 8px 12px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-family: inherit;
+    color: var(--fg);
+    cursor: pointer;
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: inherit;
+    font-weight: normal;
+  }
+  .infocard:active { transform: scale(0.98); }
+  .infocard .lbl {
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    font-weight: 700;
+    color: var(--dim);
+    text-transform: uppercase;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .infocard .lbl::after {
+    content: "\25BE";
+    font-size: 10px;
+    opacity: 0.5;
+  }
+  .infocard .val {
+    font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    font-weight: 800;
+    font-size: 28px;
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+    color: var(--fg);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .infocard .val.sub {
+    font-size: 11px;
+    color: var(--dim);
+    font-weight: 600;
+  }
+
+  /* ---- Lectura principal ---- */
   .readout {
     display: flex;
     flex-direction: column;
@@ -96,7 +168,7 @@
   .angle {
     font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace;
     font-weight: 800;
-    font-size: clamp(100px, 32vw, 180px);
+    font-size: clamp(90px, 28vw, 160px);
     line-height: 0.9;
     letter-spacing: -0.04em;
     font-variant-numeric: tabular-nums;
@@ -126,7 +198,7 @@
 
   .horizon {
     position: relative;
-    width: min(220px, 55vw);
+    width: min(180px, 45vw);
     aspect-ratio: 1;
     border-radius: 50%;
     background: var(--bg-2);
@@ -161,7 +233,6 @@
     box-shadow: 0 0 8px var(--right);
   }
 
-  /* Lectura de G actual */
   .g-live {
     display: flex;
     align-items: baseline;
@@ -171,7 +242,7 @@
     margin-top: 4px;
   }
   .g-live .val {
-    font-size: 36px;
+    font-size: 32px;
     font-weight: 800;
     color: var(--fg);
     transition: color 0.12s linear;
@@ -179,14 +250,14 @@
   .g-live.accel .val { color: var(--right); }
   .g-live.brake .val { color: var(--left); }
   .g-live .unit {
-    font-size: 14px;
+    font-size: 13px;
     letter-spacing: 0.2em;
     color: var(--dim);
     font-weight: 700;
     font-family: 'Inter', sans-serif;
   }
   .g-live .arrow {
-    font-size: 18px;
+    font-size: 16px;
     color: var(--dim);
     font-weight: 700;
     min-width: 1em;
@@ -194,7 +265,6 @@
   .g-live.accel .arrow { color: var(--right); }
   .g-live.brake .arrow { color: var(--left); }
 
-  /* Tabla de maximos */
   .maxes {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -205,7 +275,7 @@
     display: flex;
     flex-direction: column;
     gap: 2px;
-    padding: 10px 12px;
+    padding: 8px 12px;
     background: var(--bg-2);
     border: 1px solid var(--rail);
     border-radius: 12px;
@@ -220,7 +290,7 @@
   .max-card .val {
     font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace;
     font-weight: 800;
-    font-size: 24px;
+    font-size: 22px;
     line-height: 1;
     font-variant-numeric: tabular-nums;
   }
@@ -243,7 +313,7 @@
     font-size: 13px;
     letter-spacing: 0.15em;
     text-transform: uppercase;
-    padding: 16px 10px;
+    padding: 14px 10px;
     border-radius: 12px;
     cursor: pointer;
     transition: transform 0.08s ease;
@@ -281,6 +351,7 @@
     font-size: 26px;
     letter-spacing: -0.02em;
     margin: 0;
+    color: var(--fg);
   }
   .overlay p {
     color: var(--dim);
@@ -309,22 +380,261 @@
     margin-top: 10px;
     opacity: 0.6;
   }
+
+  /* ---- Modales (historico, selector de barra, temperatura) ---- */
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 10, 12, 0.95);
+    backdrop-filter: blur(8px);
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    padding: max(14px, env(safe-area-inset-left, 0px));
+    padding-top: calc(env(safe-area-inset-top, 0px) + 14px);
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+  }
+  .modal.hidden { display: none; }
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--rail);
+    margin-bottom: 10px;
+    flex: 0 0 auto;
+  }
+  .modal-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: -0.02em;
+  }
+  .modal-close {
+    appearance: none;
+    background: var(--bg-2);
+    border: 1px solid var(--rail);
+    color: var(--fg);
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    font-size: 18px;
+    padding: 0;
+    font-weight: 700;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .modal-list {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .option-row {
+    appearance: none;
+    background: var(--bg-2);
+    border: 1px solid var(--rail);
+    border-radius: 12px;
+    padding: 14px 16px;
+    text-align: left;
+    color: var(--fg);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 15px;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .option-row.selected {
+    border-color: var(--right);
+    color: var(--right);
+  }
+  .option-row .hint {
+    font-size: 11px;
+    color: var(--dim);
+    font-weight: 500;
+  }
+
+  .temp-input-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px;
+    background: var(--bg-2);
+    border: 1px solid var(--rail);
+    border-radius: 12px;
+    margin-bottom: 12px;
+  }
+  .temp-input-wrap label {
+    font-size: 11px;
+    color: var(--dim);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    font-weight: 700;
+  }
+  .temp-input-wrap input {
+    appearance: none;
+    background: var(--bg);
+    border: 1px solid var(--rail);
+    color: var(--fg);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 24px;
+    font-weight: 800;
+    width: 100%;
+    text-align: center;
+  }
+  .temp-input-wrap .temp-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .temp-input-wrap button {
+    padding: 12px;
+    font-size: 13px;
+  }
+  .temp-input-wrap .btn-ok {
+    background: var(--right);
+    color: #0a0a0c;
+  }
+  .temp-input-wrap .btn-cancel {
+    background: var(--bg-2);
+    color: var(--dim);
+    border: 1px solid var(--rail);
+  }
+
+  .session-card {
+    background: var(--bg-2);
+    border: 1px solid var(--rail);
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    align-items: center;
+  }
+  .session-main {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .session-when {
+    font-size: 12px;
+    color: var(--dim);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    font-weight: 700;
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+  }
+  .session-when .dur {
+    color: var(--fg);
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .session-vals {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .session-vals > div {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .session-vals .k {
+    font-size: 9px;
+    color: var(--dim);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 700;
+    font-family: 'Inter', sans-serif;
+  }
+  .session-vals .v {
+    font-size: 16px;
+    font-weight: 800;
+  }
+  .session-vals .v.left { color: var(--left); }
+  .session-vals .v.right { color: var(--right); }
+  .session-vals .v.accel { color: var(--right); }
+  .session-vals .v.brake { color: var(--left); }
+  .session-del {
+    appearance: none;
+    background: transparent;
+    border: 1px solid var(--rail);
+    color: var(--dim);
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    padding: 0;
+    font-size: 16px;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .modal-empty {
+    color: var(--dim);
+    text-align: center;
+    padding: 30px 20px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .modal-footer {
+    padding-top: 10px;
+    display: flex;
+    gap: 8px;
+    flex: 0 0 auto;
+  }
+  .btn-clear {
+    flex: 1;
+    background: var(--bg-2);
+    color: var(--warn);
+    border: 1px solid var(--rail);
+  }
+  .btn-clear.confirm {
+    background: var(--warn);
+    color: #0a0a0c;
+    border-color: var(--warn);
+  }
 </style>
 </head>
 <body>
 
 <div class="overlay" id="overlay">
   <h1>HORIZONTE<br>NUVOLA</h1>
-  <p>Monta el movil en vertical en el manillar. Pulsa el boton y manten la moto quieta un segundo para calibrar inclinacion y aceleracion a cero.</p>
+  <p>Monta el movil en vertical en el manillar. Pulsa el boton y manten la moto quieta un segundo para que calibre inclinacion y aceleracion a cero.</p>
   <button id="start">Iniciar</button>
   <p class="warn" id="warn"></p>
   <p class="diag" id="diag"></p>
 </div>
 
 <header>
-  <div class="brand">HORIZONTE</div>
   <div class="status" id="status"><span class="dot"></span><span id="status-txt">Sin calibrar</span></div>
+  <button class="history-btn" id="open-history" title="Historico">
+    <span>&#8986;</span><span class="count" id="history-count">0</span>
+  </button>
 </header>
+
+<div class="infobars">
+  <button class="infocard" data-slot="1" id="info1">
+    <span class="lbl" id="info1-lbl">Hora</span>
+    <span class="val" id="info1-val">--:--</span>
+  </button>
+  <button class="infocard" data-slot="2" id="info2">
+    <span class="lbl" id="info2-lbl">Altitud</span>
+    <span class="val" id="info2-val">--- m</span>
+  </button>
+</div>
 
 <div class="readout">
   <div class="side-label" id="side-label">&nbsp;</div>
@@ -367,6 +677,33 @@
   <button class="btn-invert" id="invert" title="Invertir eje longitudinal">Inv. G</button>
 </div>
 
+<div class="modal hidden" id="history-modal">
+  <div class="modal-header">
+    <div class="modal-title">HISTORICO</div>
+    <button class="modal-close" id="close-history">&#215;</button>
+  </div>
+  <div class="modal-list" id="history-list"></div>
+  <div class="modal-footer">
+    <button class="btn-clear" id="clear-history">Vaciar todo</button>
+  </div>
+</div>
+
+<div class="modal hidden" id="select-modal">
+  <div class="modal-header">
+    <div class="modal-title" id="select-title">BARRA 1</div>
+    <button class="modal-close" id="close-select">&#215;</button>
+  </div>
+  <div class="temp-input-wrap" id="temp-input" hidden>
+    <label for="temp-value">Introduce la temperatura (&#176;C)</label>
+    <input type="number" id="temp-value" step="0.5" inputmode="decimal" placeholder="--">
+    <div class="temp-actions">
+      <button class="btn-cancel" id="temp-cancel">Cancelar</button>
+      <button class="btn-ok" id="temp-ok">Guardar</button>
+    </div>
+  </div>
+  <div class="modal-list" id="select-list"></div>
+</div>
+
 <script>
 (() => {
   const $angle = document.getElementById('angle');
@@ -388,53 +725,144 @@
   const $calibrate = document.getElementById('calibrate');
   const $reset = document.getElementById('reset');
   const $invert = document.getElementById('invert');
+  const $openHistory = document.getElementById('open-history');
+  const $historyCount = document.getElementById('history-count');
+  const $historyModal = document.getElementById('history-modal');
+  const $historyList = document.getElementById('history-list');
+  const $closeHistory = document.getElementById('close-history');
+  const $clearHistory = document.getElementById('clear-history');
+  const $info1 = document.getElementById('info1');
+  const $info2 = document.getElementById('info2');
+  const $info1Lbl = document.getElementById('info1-lbl');
+  const $info2Lbl = document.getElementById('info2-lbl');
+  const $info1Val = document.getElementById('info1-val');
+  const $info2Val = document.getElementById('info2-val');
+  const $selectModal = document.getElementById('select-modal');
+  const $selectTitle = document.getElementById('select-title');
+  const $selectList = document.getElementById('select-list');
+  const $closeSelect = document.getElementById('close-select');
+  const $tempInput = document.getElementById('temp-input');
+  const $tempValue = document.getElementById('temp-value');
+  const $tempOk = document.getElementById('temp-ok');
+  const $tempCancel = document.getElementById('temp-cancel');
+
+  const STORE_KEY = 'horizonteNuvola_v3';
+
+  // ====== FISICA ======
+  const GRAV_ALPHA = 0.95;
+  const LINACC_ALPHA = 0.80;
+  const ANGLE_ALPHA = 0.85;
+  const NOISE_G = 0.06;
+  const MAX_UPDATE_MS = 180;
 
   const state = {
     offsetAngle: 0,
-    baseAccel: { x: 0, y: 0, z: 0 },
+    gravity: { x: 0, y: 0, z: 0 },
+    gravityInit: false,
+    linAcc: { x: 0, y: 0, z: 0 },
+    angleSmoothed: 0,
+    longSign: 1,
+    rawAngle: 0,
     calibrated: false,
-    angleBuf: [],
-    gBuf: [],
-    bufSize: 6,
     maxLeft: 0,
     maxRight: 0,
     maxAccel: 0,
     maxBrake: 0,
-    lastRoll: 0,
-    lastRawRoll: 0,
-    lastAcc: null,
+    sessionStart: Date.now(),
     alarmAt: 42,
     lastAlarm: 0,
     invertG: false,
-    orientationEvents: 0,
     motionEvents: 0,
+    sessions: [],
+    clearConfirm: false,
+    candLeft: { v: 0, since: 0 },
+    candRight: { v: 0, since: 0 },
+    candAccel: { v: 0, since: 0 },
+    candBrake: { v: 0, since: 0 },
+    // Infobars
+    slot1: 'hora',
+    slot2: 'altitud',
+    selectingSlot: null,
+    tempValue: null,
+    gps: { lat: null, lon: null, alt: null, speed: null, heading: null, ok: false, denied: false, lastLat: null, lastLon: null, distance: 0 },
+    gpsWatchId: null,
   };
 
-  function getRoll(event) {
-    const angle = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
-    const { beta, gamma } = event;
-    if (beta === null || gamma === null) return null;
-    switch (angle) {
-      case 0: return gamma;
-      case 90: return -beta;
-      case 180: return -gamma;
-      case 270:
-      case -90: return beta;
-      default: return gamma;
-    }
+  // Definicion de opciones de infobar
+  const INFO_OPTIONS = {
+    hora: { label: 'Hora', needs: null },
+    hora_seg: { label: 'Hora:Seg', needs: null },
+    fecha: { label: 'Fecha', needs: null },
+    altitud: { label: 'Altitud', needs: 'gps' },
+    velocidad: { label: 'Velocidad', needs: 'gps' },
+    rumbo: { label: 'Rumbo', needs: 'gps' },
+    sesion: { label: 'Sesion', needs: null },
+    distancia: { label: 'Distancia', needs: 'gps' },
+    temp: { label: 'Temperatura', needs: 'manual' },
+    vacio: { label: 'Vacio', needs: null },
+  };
+
+  function loadStore() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      if (Array.isArray(data.sessions)) state.sessions = data.sessions;
+      if (data.slot1 && INFO_OPTIONS[data.slot1]) state.slot1 = data.slot1;
+      if (data.slot2 && INFO_OPTIONS[data.slot2]) state.slot2 = data.slot2;
+      if (typeof data.tempValue === 'number') state.tempValue = data.tempValue;
+      if (data.current) {
+        state.maxLeft = data.current.maxLeft || 0;
+        state.maxRight = data.current.maxRight || 0;
+        state.maxAccel = data.current.maxAccel || 0;
+        state.maxBrake = data.current.maxBrake || 0;
+        state.sessionStart = data.current.sessionStart || Date.now();
+        renderMaxes();
+      }
+    } catch (e) {}
   }
 
-  function smooth(buf, v) {
-    buf.push(v);
-    if (buf.length > state.bufSize) buf.shift();
-    return buf.reduce((a, b) => a + b, 0) / buf.length;
+  function saveStore() {
+    try {
+      const data = {
+        sessions: state.sessions,
+        slot1: state.slot1,
+        slot2: state.slot2,
+        tempValue: state.tempValue,
+        current: {
+          maxLeft: state.maxLeft,
+          maxRight: state.maxRight,
+          maxAccel: state.maxAccel,
+          maxBrake: state.maxBrake,
+          sessionStart: state.sessionStart,
+        }
+      };
+      localStorage.setItem(STORE_KEY, JSON.stringify(data));
+    } catch (e) {}
+  }
+
+  let saveTimeout = null;
+  function scheduleSave() {
+    if (saveTimeout) return;
+    saveTimeout = setTimeout(() => { saveStore(); saveTimeout = null; }, 2000);
+  }
+
+  function renderMaxes() {
+    $maxLeft.textContent = Math.round(state.maxLeft) + '°';
+    $maxRight.textContent = Math.round(state.maxRight) + '°';
+    $maxAccel.textContent = state.maxAccel.toFixed(2) + ' G';
+    $maxBrake.textContent = state.maxBrake.toFixed(2) + ' G';
+  }
+
+  function updateHistoryCount() {
+    $historyCount.textContent = String(state.sessions.length);
   }
 
   function renderAngle(roll) {
     const r = Math.max(-90, Math.min(90, roll));
     const abs = Math.abs(r);
     const rounded = Math.round(abs);
-    $angle.innerHTML = rounded + '<span class="deg">\u00B0</span>';
+    $angle.innerHTML = rounded + '<span class="deg">°</span>';
     $angle.classList.remove('left', 'right', 'alarm');
     $sideLabel.classList.remove('left', 'right');
     if (abs < 2) {
@@ -442,26 +870,41 @@
     } else if (r < 0) {
       $angle.classList.add('left');
       $sideLabel.classList.add('left');
-      $sideLabel.textContent = '\u25C2 IZQUIERDA';
+      $sideLabel.textContent = '◂ IZQUIERDA';
     } else {
       $angle.classList.add('right');
       $sideLabel.classList.add('right');
-      $sideLabel.textContent = 'DERECHA \u25B8';
+      $sideLabel.textContent = 'DERECHA ▸';
     }
     if (abs >= state.alarmAt) {
       $angle.classList.add('alarm');
       maybeAlarm();
     }
     $horizon.style.transform = 'rotate(' + (-r) + 'deg)';
-    if (r < -state.maxLeft) {
-      state.maxLeft = -r;
-      $maxLeft.textContent = Math.round(state.maxLeft) + '\u00B0';
+
+    const now = performance.now();
+    if (r < 0) {
+      const v = -r;
+      if (v > state.candLeft.v) { state.candLeft = { v, since: now }; }
+      if (v >= state.candLeft.v && now - state.candLeft.since > MAX_UPDATE_MS && v > state.maxLeft) {
+        state.maxLeft = v;
+        $maxLeft.textContent = Math.round(v) + '°';
+        scheduleSave();
+      }
+    } else {
+      state.candLeft = { v: 0, since: now };
     }
-    if (r > state.maxRight) {
-      state.maxRight = r;
-      $maxRight.textContent = Math.round(state.maxRight) + '\u00B0';
+    if (r > 0) {
+      const v = r;
+      if (v > state.candRight.v) { state.candRight = { v, since: now }; }
+      if (v >= state.candRight.v && now - state.candRight.since > MAX_UPDATE_MS && v > state.maxRight) {
+        state.maxRight = v;
+        $maxRight.textContent = Math.round(v) + '°';
+        scheduleSave();
+      }
+    } else {
+      state.candRight = { v: 0, since: now };
     }
-    state.lastRoll = r;
   }
 
   function renderG(g) {
@@ -469,22 +912,38 @@
     const sign = state.invertG ? -g : g;
     $gVal.textContent = abs.toFixed(2);
     $gLive.classList.remove('accel', 'brake');
-    if (abs < 0.05) {
-      $gArrow.textContent = '\u00B7';
+    if (abs < NOISE_G) {
+      $gArrow.textContent = '·';
     } else if (sign > 0) {
       $gLive.classList.add('accel');
-      $gArrow.textContent = '\u25B2';
-      if (abs > state.maxAccel) {
-        state.maxAccel = abs;
-        $maxAccel.textContent = abs.toFixed(2) + ' G';
-      }
+      $gArrow.textContent = '▲';
     } else {
       $gLive.classList.add('brake');
-      $gArrow.textContent = '\u25BC';
-      if (abs > state.maxBrake) {
+      $gArrow.textContent = '▼';
+    }
+
+    const now = performance.now();
+    if (abs < NOISE_G) {
+      state.candAccel = { v: 0, since: now };
+      state.candBrake = { v: 0, since: now };
+      return;
+    }
+    if (sign > 0) {
+      if (abs > state.candAccel.v) { state.candAccel = { v: abs, since: now }; }
+      if (abs >= state.candAccel.v && now - state.candAccel.since > MAX_UPDATE_MS && abs > state.maxAccel) {
+        state.maxAccel = abs;
+        $maxAccel.textContent = abs.toFixed(2) + ' G';
+        scheduleSave();
+      }
+      state.candBrake = { v: 0, since: now };
+    } else {
+      if (abs > state.candBrake.v) { state.candBrake = { v: abs, since: now }; }
+      if (abs >= state.candBrake.v && now - state.candBrake.since > MAX_UPDATE_MS && abs > state.maxBrake) {
         state.maxBrake = abs;
         $maxBrake.textContent = abs.toFixed(2) + ' G';
+        scheduleSave();
       }
+      state.candAccel = { v: 0, since: now };
     }
   }
 
@@ -496,57 +955,387 @@
     }
   }
 
-  function onOrientation(event) {
-    state.orientationEvents++;
-    const raw = getRoll(event);
-    if (raw === null) return;
-    state.lastRawRoll = raw;
-    const roll = smooth(state.angleBuf, raw - state.offsetAngle);
-    renderAngle(roll);
-  }
-
   function onMotion(event) {
     state.motionEvents++;
-    const acc = (event.acceleration && event.acceleration.x !== null)
-      ? event.acceleration
-      : event.accelerationIncludingGravity;
-    if (!acc || acc.x === null) return;
-    state.lastAcc = acc;
-    const dz = acc.z - state.baseAccel.z;
-    const g = smooth(state.gBuf, dz / 9.81);
+    const acc = event.accelerationIncludingGravity;
+    if (!acc || acc.x === null || acc.x === undefined) return;
+
+    const ax = acc.x, ay = acc.y, az = acc.z;
+
+    if (!state.gravityInit) {
+      state.gravity.x = ax;
+      state.gravity.y = ay;
+      state.gravity.z = az;
+      state.gravityInit = true;
+      return;
+    }
+
+    state.gravity.x = GRAV_ALPHA * state.gravity.x + (1 - GRAV_ALPHA) * ax;
+    state.gravity.y = GRAV_ALPHA * state.gravity.y + (1 - GRAV_ALPHA) * ay;
+    state.gravity.z = GRAV_ALPHA * state.gravity.z + (1 - GRAV_ALPHA) * az;
+
+    const gx = state.gravity.x, gy = state.gravity.y, gz = state.gravity.z;
+    const gmag = Math.sqrt(gx*gx + gy*gy + gz*gz);
+    if (gmag < 1) return;
+
+    const rollRad = Math.atan2(gx, -gy);
+    const rollDeg = rollRad * 180 / Math.PI;
+    state.rawAngle = rollDeg;
+    const rollOffset = rollDeg - state.offsetAngle;
+    state.angleSmoothed = ANGLE_ALPHA * state.angleSmoothed + (1 - ANGLE_ALPHA) * rollOffset;
+    renderAngle(state.angleSmoothed);
+
+    const linAx = ax - gx;
+    const linAy = ay - gy;
+    const linAz = az - gz;
+    state.linAcc.x = LINACC_ALPHA * state.linAcc.x + (1 - LINACC_ALPHA) * linAx;
+    state.linAcc.y = LINACC_ALPHA * state.linAcc.y + (1 - LINACC_ALPHA) * linAy;
+    state.linAcc.z = LINACC_ALPHA * state.linAcc.z + (1 - LINACC_ALPHA) * linAz;
+
+    const longAccel = state.longSign * state.linAcc.z;
+    const g = longAccel / 9.81;
     renderG(g);
   }
 
-  function calibrate() {
-    state.offsetAngle = state.lastRawRoll;
-    if (state.lastAcc) {
-      state.baseAccel = { x: state.lastAcc.x, y: state.lastAcc.y, z: state.lastAcc.z };
-    }
-    state.angleBuf = [];
-    state.gBuf = [];
-    state.calibrated = true;
-    $status.classList.add('calibrated');
-    $statusTxt.textContent = 'Calibrado';
-    resetMaxes();
-    if (navigator.vibrate) navigator.vibrate(50);
+  function archiveCurrentIfAny() {
+    const hasData = state.maxLeft > 1 || state.maxRight > 1 || state.maxAccel > 0.1 || state.maxBrake > 0.1;
+    if (!hasData) return;
+    const now = Date.now();
+    state.sessions.unshift({
+      ts: now,
+      startTs: state.sessionStart || now,
+      maxLeft: state.maxLeft,
+      maxRight: state.maxRight,
+      maxAccel: state.maxAccel,
+      maxBrake: state.maxBrake,
+    });
+    if (state.sessions.length > 200) state.sessions.length = 200;
+    updateHistoryCount();
   }
 
-  function resetMaxes() {
+  function clearCurrent() {
     state.maxLeft = 0;
     state.maxRight = 0;
     state.maxAccel = 0;
     state.maxBrake = 0;
-    $maxLeft.textContent = '0\u00B0';
-    $maxRight.textContent = '0\u00B0';
-    $maxAccel.textContent = '0.00 G';
-    $maxBrake.textContent = '0.00 G';
+    state.sessionStart = Date.now();
+    state.candLeft = { v: 0, since: 0 };
+    state.candRight = { v: 0, since: 0 };
+    state.candAccel = { v: 0, since: 0 };
+    state.candBrake = { v: 0, since: 0 };
+    state.gps.distance = 0;
+    state.gps.lastLat = null;
+    state.gps.lastLon = null;
+    renderMaxes();
+  }
+
+  function calibrate() {
+    archiveCurrentIfAny();
+    clearCurrent();
+    state.offsetAngle = state.rawAngle;
+    state.angleSmoothed = 0;
+    state.linAcc = { x: 0, y: 0, z: 0 };
+    state.calibrated = true;
+    $status.classList.add('calibrated');
+    $statusTxt.textContent = 'Calibrado';
+    saveStore();
+    if (navigator.vibrate) navigator.vibrate(50);
+  }
+
+  function resetMaxes() {
+    archiveCurrentIfAny();
+    clearCurrent();
+    saveStore();
+  }
+
+  // ====== INFOBARS ======
+  function formatInfo(key) {
+    const now = new Date();
+    switch (key) {
+      case 'hora':
+        return { lbl: 'Hora', val: pad2(now.getHours()) + ':' + pad2(now.getMinutes()) };
+      case 'hora_seg':
+        return { lbl: 'Hora', val: pad2(now.getHours()) + ':' + pad2(now.getMinutes()) + ':' + pad2(now.getSeconds()) };
+      case 'fecha':
+        return { lbl: 'Fecha', val: pad2(now.getDate()) + '/' + pad2(now.getMonth() + 1) };
+      case 'altitud':
+        return { lbl: 'Altitud', val: state.gps.alt !== null ? Math.round(state.gps.alt) + ' m' : (state.gps.denied ? 'N/D' : '---') };
+      case 'velocidad':
+        return { lbl: 'Velocidad', val: state.gps.speed !== null ? Math.round(state.gps.speed * 3.6) + ' km/h' : (state.gps.denied ? 'N/D' : '---') };
+      case 'rumbo':
+        return { lbl: 'Rumbo', val: state.gps.heading !== null ? headingTxt(state.gps.heading) : (state.gps.denied ? 'N/D' : '---') };
+      case 'sesion':
+        return { lbl: 'Sesion', val: formatDurationShort(Date.now() - state.sessionStart) };
+      case 'distancia':
+        return { lbl: 'Distancia', val: state.gps.distance >= 10000 ? (state.gps.distance / 1000).toFixed(1) + ' km' : state.gps.distance >= 1000 ? (state.gps.distance / 1000).toFixed(2) + ' km' : Math.round(state.gps.distance) + ' m' };
+      case 'temp':
+        return { lbl: 'Temp °C', val: state.tempValue !== null ? state.tempValue.toFixed(1) + '°' : '-- °' };
+      case 'vacio':
+      default:
+        return { lbl: '---', val: '' };
+    }
+  }
+
+  function pad2(n) { return String(n).padStart(2, '0'); }
+
+  function headingTxt(h) {
+    const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
+    const idx = Math.round(((h % 360) / 45)) % 8;
+    return Math.round(h) + '° ' + dirs[idx];
+  }
+
+  function formatDurationShort(ms) {
+    const total = Math.floor(ms / 1000);
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = total % 60;
+    if (h > 0) return h + ':' + pad2(m) + ':' + pad2(s);
+    return pad2(m) + ':' + pad2(s);
+  }
+
+  function renderInfobars() {
+    const a = formatInfo(state.slot1);
+    const b = formatInfo(state.slot2);
+    $info1Lbl.textContent = a.lbl;
+    $info1Val.textContent = a.val;
+    $info2Lbl.textContent = b.lbl;
+    $info2Val.textContent = b.val;
+  }
+
+  function needsGps() {
+    const a = INFO_OPTIONS[state.slot1];
+    const b = INFO_OPTIONS[state.slot2];
+    return (a && a.needs === 'gps') || (b && b.needs === 'gps');
+  }
+
+  function haversineMeters(lat1, lon1, lat2, lon2) {
+    const R = 6371000;
+    const toRad = (d) => d * Math.PI / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+              Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+              Math.sin(dLon/2) * Math.sin(dLon/2);
+    return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function startGps() {
+    if (!navigator.geolocation) { state.gps.denied = true; return; }
+    if (state.gpsWatchId !== null) return;
+    state.gpsWatchId = navigator.geolocation.watchPosition(
+      (pos) => {
+        state.gps.ok = true;
+        state.gps.denied = false;
+        state.gps.lat = pos.coords.latitude;
+        state.gps.lon = pos.coords.longitude;
+        state.gps.alt = pos.coords.altitude;
+        state.gps.speed = pos.coords.speed;
+        state.gps.heading = pos.coords.heading;
+        if (state.gps.lastLat !== null && state.gps.lastLon !== null) {
+          const d = haversineMeters(state.gps.lastLat, state.gps.lastLon, state.gps.lat, state.gps.lon);
+          if (d < 100 && (state.gps.speed === null || state.gps.speed > 1.5)) {
+            state.gps.distance += d;
+          }
+        }
+        state.gps.lastLat = state.gps.lat;
+        state.gps.lastLon = state.gps.lon;
+      },
+      (err) => {
+        state.gps.denied = true;
+      },
+      { enableHighAccuracy: true, maximumAge: 1000, timeout: 10000 }
+    );
+  }
+
+  function stopGpsIfUnused() {
+    if (!needsGps() && state.gpsWatchId !== null) {
+      navigator.geolocation.clearWatch(state.gpsWatchId);
+      state.gpsWatchId = null;
+    }
+  }
+
+  function openSelect(slotNum) {
+    state.selectingSlot = slotNum;
+    $selectTitle.textContent = 'BARRA ' + slotNum;
+    $tempInput.hidden = true;
+    renderSelectList();
+    $selectModal.classList.remove('hidden');
+  }
+
+  function closeSelect() {
+    state.selectingSlot = null;
+    $selectModal.classList.add('hidden');
+    $tempInput.hidden = true;
+  }
+
+  function renderSelectList() {
+    $selectList.innerHTML = '';
+    const currentKey = state.selectingSlot === 1 ? state.slot1 : state.slot2;
+    Object.keys(INFO_OPTIONS).forEach((key) => {
+      const opt = INFO_OPTIONS[key];
+      const row = document.createElement('button');
+      row.className = 'option-row' + (key === currentKey ? ' selected' : '');
+      const lbl = document.createElement('span');
+      lbl.textContent = opt.label;
+      row.appendChild(lbl);
+      if (opt.needs === 'gps') {
+        const hint = document.createElement('span');
+        hint.className = 'hint';
+        hint.textContent = 'GPS';
+        row.appendChild(hint);
+      } else if (opt.needs === 'manual') {
+        const hint = document.createElement('span');
+        hint.className = 'hint';
+        hint.textContent = 'Manual';
+        row.appendChild(hint);
+      }
+      row.addEventListener('click', () => chooseOption(key));
+      $selectList.appendChild(row);
+    });
+  }
+
+  function chooseOption(key) {
+    if (key === 'temp') {
+      $tempInput.hidden = false;
+      $tempValue.value = state.tempValue !== null ? state.tempValue : '';
+      setTimeout(() => $tempValue.focus(), 50);
+      $tempOk.onclick = () => {
+        const v = parseFloat($tempValue.value);
+        if (!isNaN(v)) { state.tempValue = v; }
+        applySlot(key);
+        closeSelect();
+        saveStore();
+      };
+      $tempCancel.onclick = () => { $tempInput.hidden = true; };
+      return;
+    }
+    applySlot(key);
+    closeSelect();
+    saveStore();
+  }
+
+  function applySlot(key) {
+    if (state.selectingSlot === 1) state.slot1 = key;
+    else if (state.selectingSlot === 2) state.slot2 = key;
+    if (needsGps()) startGps();
+    else stopGpsIfUnused();
+    renderInfobars();
+  }
+
+  // ====== HISTORICO ======
+  function formatWhen(ts) {
+    const d = new Date(ts);
+    const now = new Date();
+    const sameDay = d.toDateString() === now.toDateString();
+    const yest = new Date(now.getTime() - 86400000);
+    const sameYest = d.toDateString() === yest.toDateString();
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    if (sameDay) return 'Hoy ' + hh + ':' + mm;
+    if (sameYest) return 'Ayer ' + hh + ':' + mm;
+    const meses = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+    const sameYear = d.getFullYear() === now.getFullYear();
+    const dayPart = d.getDate() + ' ' + meses[d.getMonth()] + (sameYear ? '' : ' ' + d.getFullYear());
+    return dayPart + ' ' + hh + ':' + mm;
+  }
+
+  function formatDuration(startTs, endTs) {
+    const ms = Math.max(0, endTs - startTs);
+    const total = Math.floor(ms / 1000);
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    if (h > 0) return h + 'h ' + m + 'm';
+    if (m > 0) return m + ' min';
+    return total + ' s';
+  }
+
+  function renderHistory() {
+    $historyList.innerHTML = '';
+    if (state.sessions.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'modal-empty';
+      empty.textContent = 'Sin sesiones guardadas todavia. Las sesiones se guardan al pulsar Calibrar o Reset.';
+      $historyList.appendChild(empty);
+      return;
+    }
+    state.sessions.forEach((s, idx) => {
+      const card = document.createElement('div');
+      card.className = 'session-card';
+      const main = document.createElement('div');
+      main.className = 'session-main';
+      const when = document.createElement('div');
+      when.className = 'session-when';
+      const whenTxt = document.createElement('span');
+      whenTxt.textContent = formatWhen(s.ts);
+      when.appendChild(whenTxt);
+      if (s.startTs && s.startTs < s.ts) {
+        const dur = document.createElement('span');
+        dur.className = 'dur';
+        dur.textContent = formatDuration(s.startTs, s.ts);
+        when.appendChild(dur);
+      }
+      const vals = document.createElement('div');
+      vals.className = 'session-vals';
+      vals.innerHTML =
+        '<div><span class="k">Izq</span><span class="v left">' + Math.round(s.maxLeft || 0) + '°</span></div>' +
+        '<div><span class="k">Dcha</span><span class="v right">' + Math.round(s.maxRight || 0) + '°</span></div>' +
+        '<div><span class="k">Acel</span><span class="v accel">' + (s.maxAccel || 0).toFixed(2) + '</span></div>' +
+        '<div><span class="k">Freno</span><span class="v brake">' + (s.maxBrake || 0).toFixed(2) + '</span></div>';
+      main.appendChild(when);
+      main.appendChild(vals);
+      const del = document.createElement('button');
+      del.className = 'session-del';
+      del.innerHTML = '&#215;';
+      del.addEventListener('click', () => {
+        state.sessions.splice(idx, 1);
+        saveStore();
+        updateHistoryCount();
+        renderHistory();
+      });
+      card.appendChild(main);
+      card.appendChild(del);
+      $historyList.appendChild(card);
+    });
+  }
+
+  function openHistory() {
+    renderHistory();
+    state.clearConfirm = false;
+    $clearHistory.textContent = 'Vaciar todo';
+    $clearHistory.classList.remove('confirm');
+    $historyModal.classList.remove('hidden');
+  }
+
+  function closeHistory() {
+    $historyModal.classList.add('hidden');
+  }
+
+  function clearAllHistory() {
+    if (!state.clearConfirm) {
+      state.clearConfirm = true;
+      $clearHistory.textContent = 'Pulsa otra vez para confirmar';
+      $clearHistory.classList.add('confirm');
+      setTimeout(() => {
+        if (state.clearConfirm) {
+          state.clearConfirm = false;
+          $clearHistory.textContent = 'Vaciar todo';
+          $clearHistory.classList.remove('confirm');
+        }
+      }, 3000);
+      return;
+    }
+    state.sessions = [];
+    saveStore();
+    updateHistoryCount();
+    renderHistory();
+    state.clearConfirm = false;
+    $clearHistory.textContent = 'Vaciar todo';
+    $clearHistory.classList.remove('confirm');
   }
 
   async function requestSensors() {
-    if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-      try { const r = await DeviceOrientationEvent.requestPermission(); if (r !== 'granted') { $warn.textContent = 'Permiso de orientacion denegado.'; return false; } } catch (e) {}
-    }
-    if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+    if (typeof DeviceMotionEvent !== 'undefined' &&
+        typeof DeviceMotionEvent.requestPermission === 'function') {
       try { const r = await DeviceMotionEvent.requestPermission(); if (r !== 'granted') { $warn.textContent = 'Permiso de movimiento denegado.'; return false; } } catch (e) {}
     }
     return true;
@@ -566,27 +1355,47 @@
   async function start() {
     const ok = await requestSensors();
     if (!ok) return;
-    const hasOrient = 'DeviceOrientationEvent' in window;
-    const hasMotion = 'DeviceMotionEvent' in window;
-    if (!hasOrient && !hasMotion) { $warn.textContent = 'Este navegador no expone los sensores.'; return; }
-    if (hasOrient) window.addEventListener('deviceorientation', onOrientation, true);
-    if (hasMotion) window.addEventListener('devicemotion', onMotion, true);
+    if (!('DeviceMotionEvent' in window)) { $warn.textContent = 'Este navegador no expone el acelerometro.'; return; }
+    window.addEventListener('devicemotion', onMotion, true);
     requestWakeLock();
+    if (needsGps()) startGps();
     $overlay.classList.add('hidden');
     if (screen.orientation && screen.orientation.lock) { try { await screen.orientation.lock('portrait'); } catch(e) {} }
     setTimeout(() => {
-      if (state.orientationEvents === 0 && state.motionEvents === 0) {
+      if (state.motionEvents === 0) {
         $overlay.classList.remove('hidden');
-        $warn.textContent = 'No llegan datos de sensores. Abre esta pagina directamente en Chrome, no embebida.';
-        $diag.textContent = 'orient:' + state.orientationEvents + ' motion:' + state.motionEvents;
-      } else { if (!state.calibrated) calibrate(); }
+        $warn.textContent = 'No llegan datos del acelerometro. Abre esta pagina directamente en Chrome, no embebida.';
+        $diag.textContent = 'motion:' + state.motionEvents;
+      } else {
+        if (!state.calibrated) calibrate();
+      }
     }, 1500);
   }
+
+  loadStore();
+  updateHistoryCount();
+  renderInfobars();
+  setInterval(renderInfobars, 1000);
+
+  window.addEventListener('pagehide', () => { saveStore(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') saveStore();
+  });
 
   $start.addEventListener('click', start);
   $calibrate.addEventListener('click', calibrate);
   $reset.addEventListener('click', resetMaxes);
-  $invert.addEventListener('click', () => { state.invertG = !state.invertG; $invert.style.color = state.invertG ? 'var(--fg)' : 'var(--dim)'; });
+  $invert.addEventListener('click', () => {
+    state.longSign = -state.longSign;
+    state.invertG = !state.invertG;
+    $invert.style.color = state.invertG ? 'var(--fg)' : 'var(--dim)';
+  });
+  $openHistory.addEventListener('click', openHistory);
+  $closeHistory.addEventListener('click', closeHistory);
+  $clearHistory.addEventListener('click', clearAllHistory);
+  $info1.addEventListener('click', () => openSelect(1));
+  $info2.addEventListener('click', () => openSelect(2));
+  $closeSelect.addEventListener('click', closeSelect);
 })();
 </script>
 </body>
